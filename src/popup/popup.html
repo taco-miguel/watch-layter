@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Watch LaYTer</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header__brand">
+        <button
+          type="button"
+          id="back-btn"
+          class="icon-btn hidden"
+          title="Wróć do listy"
+        >
+          ←
+        </button>
+        <img src="../../icons/icon32.png" alt="" id="brand-icon" class="header__icon" />
+        <div class="header__titles">
+          <h1 class="header__title" id="header-title">Na później</h1>
+          <span class="header__subtitle" id="count-label">0 filmów</span>
+        </div>
+      </div>
+
+      <div class="header__right">
+        <div id="current-actions" class="header__actions hidden">
+          <button
+            type="button"
+            id="add-priority-btn"
+            class="btn-add-priority"
+            title="Dodaj aktualnie oglądany film z priorytetem na górę listy"
+          >
+            ★ Priorytet
+          </button>
+          <button
+            type="button"
+            id="add-current-btn"
+            class="btn-add-current"
+            title="Dodaj aktualnie oglądany film z tej karty wraz z postępem"
+          >
+            + Dodaj
+          </button>
+        </div>
+        <button
+          type="button"
+          id="settings-btn"
+          class="icon-btn"
+          title="Ustawienia"
+        >
+          ⚙
+        </button>
+      </div>
+    </header>
+
+    <main id="list-view" class="content">
+      <div id="perm-banner" class="perm-banner hidden">
+        <span id="perm-banner-text" class="perm-banner__text">
+          Firefox wymaga zgody na dostęp do YouTube, aby działał Shift + kółko i zapis postępu.
+        </span>
+        <button type="button" id="grant-perm-btn" class="perm-banner__btn">
+          Zezwól dla YouTube
+        </button>
+      </div>
+
+      <ul id="video-list" class="video-list"></ul>
+
+      <section id="empty-state" class="empty-state hidden">
+        <div class="empty-state__icon">▶</div>
+        <h2 id="empty-title" class="empty-state__title">Lista jest pusta</h2>
+        <p id="empty-desc" class="empty-state__desc">
+          Przytrzymaj Shift i kliknij kółkiem myszy na dowolny film na YouTube, aby dodać go do tej listy.
+        </p>
+        <p id="empty-hint" class="empty-state__hint">
+          Zwykłe kliknięcie kółkiem nadal otwiera film w nowej karcie.
+        </p>
+      </section>
+    </main>
+
+    <section id="settings-view" class="content settings hidden">
+      <div class="setting-group">
+        <label for="rewind-input" id="setting-rewind-label" class="setting-group__label">
+          Cofnięcie przy wznowieniu (sekundy)
+        </label>
+        <p id="setting-rewind-hint" class="setting-group__hint">
+          O ile sekund cofnąć film względem ostatnio zapamiętanego momentu.
+        </p>
+        <div class="rewind-row">
+          <div class="preset-chips" id="rewind-presets">
+            <button type="button" class="chip" data-rewind="0">0s</button>
+            <button type="button" class="chip" data-rewind="5">5s</button>
+            <button type="button" class="chip" data-rewind="10">10s</button>
+            <button type="button" class="chip" data-rewind="15">15s</button>
+            <button type="button" class="chip" data-rewind="30">30s</button>
+          </div>
+          <div class="rewind-input-wrap">
+            <input
+              type="number"
+              id="rewind-input"
+              class="number-input"
+              min="0"
+              max="300"
+              step="1"
+              value="10"
+            />
+            <span class="rewind-unit">s</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span id="setting-theme-label" class="setting-group__label">Motyw</span>
+        <div class="theme-grid" id="theme-options">
+          <button type="button" class="theme-chip" data-theme-mode="auto">Auto (System)</button>
+          <button type="button" class="theme-chip" data-theme-mode="dark">Ciemny</button>
+          <button type="button" class="theme-chip" data-theme-mode="midnight">Czerń (AMOLED)</button>
+          <button type="button" class="theme-chip" data-theme-mode="light">Jasny</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span id="setting-accent-label" class="setting-group__label">Kolor akcentu</span>
+        <div class="accent-row" id="accent-swatches">
+          <button type="button" class="swatch" data-accent="#e60023" style="background: #e60023;" aria-label="#e60023"></button>
+          <button type="button" class="swatch" data-accent="#3b82f6" style="background: #3b82f6;" aria-label="#3b82f6"></button>
+          <button type="button" class="swatch" data-accent="#8b5cf6" style="background: #8b5cf6;" aria-label="#8b5cf6"></button>
+          <button type="button" class="swatch" data-accent="#10b981" style="background: #10b981;" aria-label="#10b981"></button>
+          <button type="button" class="swatch" data-accent="#f59e0b" style="background: #f59e0b;" aria-label="#f59e0b"></button>
+          <button type="button" class="swatch" data-accent="#ec4899" style="background: #ec4899;" aria-label="#ec4899"></button>
+          <label class="swatch-custom" title="Custom color">
+            <input type="color" id="accent-color-picker" value="#e60023" />
+          </label>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label for="language-select" id="setting-language-label" class="setting-group__label">
+          Język
+        </label>
+        <select id="language-select" class="select-input"></select>
+      </div>
+
+      <div class="settings-footer">
+        <button type="button" id="reset-settings-btn" class="btn-reset">
+          Przywróć domyślne
+        </button>
+      </div>
+    </section>
+
+    <div id="undo-bar" class="undo-bar hidden">
+      <span id="undo-text" class="undo-bar__text">Oznaczono jako obejrzane</span>
+      <button type="button" id="undo-btn" class="undo-bar__btn">Cofnij</button>
+    </div>
+  </div>
+
+  <script src="../shared/utils.js"></script>
+  <script src="../shared/i18n-core.js"></script>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

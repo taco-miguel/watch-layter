@@ -1,0 +1,14 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+
+# Extension build / packaging artifacts
+*.zip
+*.xpi
+web-ext-artifacts/
+dist/

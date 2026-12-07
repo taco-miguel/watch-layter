@@ -1,0 +1,170 @@
+#yt-wl-toast-container {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+  font-family: "YouTube Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.yt-wl-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 260px;
+  max-width: 380px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(20, 20, 24, 0.96);
+  color: #f1f1f1;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
+  font-size: 13px;
+  line-height: 1.35;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.yt-wl-toast--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.yt-wl-toast__badge {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--yt-wl-accent, #e60023);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.yt-wl-toast--info .yt-wl-toast__badge {
+  background: #2f6fed;
+}
+
+.yt-wl-toast--muted .yt-wl-toast__badge {
+  background: #52525b;
+}
+
+.yt-wl-toast__body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.yt-wl-toast__status {
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.yt-wl-toast__title {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #b8b8c2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.yt-wl-toast__undo {
+  flex: 0 0 auto;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.yt-wl-toast__undo:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* Watch-page action bar below title/actions */
+#yt-wl-watch-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 4px;
+  font-family: "YouTube Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.yt-wl-watch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 18px;
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  background: rgba(128, 128, 128, 0.14);
+  color: var(--yt-spec-text-primary, #f1f1f1);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.yt-wl-watch-btn:hover {
+  background: rgba(128, 128, 128, 0.26);
+}
+
+.yt-wl-watch-btn--priority {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+}
+
+.yt-wl-watch-btn--priority:hover {
+  background: rgba(245, 158, 11, 0.28);
+  border-color: rgba(245, 158, 11, 0.8);
+}
+
+html:not([dark]) .yt-wl-watch-btn--priority {
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.yt-wl-watch-btn--priority-active {
+  border-color: #f59e0b;
+  background: #f59e0b;
+  color: #111111 !important;
+  font-weight: 600;
+}
+
+.yt-wl-watch-btn--priority-active:hover {
+  background: #fbbf24;
+}
+
+.yt-wl-watch-btn--watched {
+  border-color: rgba(34, 197, 94, 0.45);
+  background: rgba(34, 197, 94, 0.14);
+  color: #4ade80;
+}
+
+.yt-wl-watch-btn--watched:hover {
+  background: #16a34a;
+  color: #ffffff;
+  border-color: #16a34a;
+}
+
+html:not([dark]) .yt-wl-watch-btn--watched {
+  color: #15803d;
+}
+
