@@ -46,6 +46,9 @@ Firefox Manifest V3 browser extension for managing a personal YouTube Watch Late
 3. Select the `manifest.json` file in this repository.
 4. Pin the extension icon to the Firefox toolbar. If prompted in the popup, allow site access for `youtube.com`.
 
+## Installation via the Firefox Addon Store
+soon
+
 ## Permissions
 
 - `storage`: Stores your queue, playback progress, and settings locally on your device.
