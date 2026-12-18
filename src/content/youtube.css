@@ -95,76 +95,105 @@
   background: rgba(255, 255, 255, 0.18);
 }
 
-/* Watch-page action bar below title/actions */
+/* Watch-page minimalist circular action buttons left of Like */
 #yt-wl-watch-bar {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex: 0 0 auto;
   gap: 8px;
-  margin: 10px 0 4px;
-  font-family: "YouTube Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  margin-inline-end: 8px;
+  vertical-align: middle;
 }
 
 .yt-wl-watch-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 34px;
-  padding: 0 13px;
-  border-radius: 18px;
-  border: 1px solid rgba(128, 128, 128, 0.3);
-  background: rgba(128, 128, 128, 0.14);
-  color: var(--yt-spec-text-primary, #f1f1f1);
-  font-size: 13px;
-  font-weight: 500;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: var(--yt-spec-badge-chip-background, rgba(255, 255, 255, 0.1));
+  color: #a1a1aa;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
 }
 
 .yt-wl-watch-btn:hover {
-  background: rgba(128, 128, 128, 0.26);
+  background: var(--yt-spec-button-chip-background-hover, rgba(255, 255, 255, 0.2));
+  color: #e4e4e7;
 }
 
-.yt-wl-watch-btn--priority {
-  border-color: rgba(245, 158, 11, 0.55);
-  background: rgba(245, 158, 11, 0.16);
-  color: #fbbf24;
+.yt-wl-watch-btn:active {
+  transform: scale(0.94);
 }
 
-.yt-wl-watch-btn--priority:hover {
-  background: rgba(245, 158, 11, 0.28);
-  border-color: rgba(245, 158, 11, 0.8);
+.yt-wl-watch-btn svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+  pointer-events: none;
 }
 
-html:not([dark]) .yt-wl-watch-btn--priority {
-  color: #b45309;
-  background: rgba(245, 158, 11, 0.14);
+html:not([dark]) .yt-wl-watch-btn {
+  background: rgba(0, 0, 0, 0.05);
+  color: #52525b;
 }
 
-.yt-wl-watch-btn--priority-active {
-  border-color: #f59e0b;
-  background: #f59e0b;
-  color: #111111 !important;
-  font-weight: 600;
+html:not([dark]) .yt-wl-watch-btn:hover {
+  background: rgba(0, 0, 0, 0.1);
+  color: #18181b;
 }
 
-.yt-wl-watch-btn--priority-active:hover {
-  background: #fbbf24;
+.yt-wl-watch-btn--star {
+  background: rgba(250, 204, 21, 0.14);
+  color: #facc15;
+}
+
+.yt-wl-watch-btn--star:hover {
+  background: rgba(250, 204, 21, 0.24);
+  color: #fde047;
+}
+
+html:not([dark]) .yt-wl-watch-btn--star {
+  background: rgba(234, 179, 8, 0.15);
+  color: #ca8a04;
+}
+
+html:not([dark]) .yt-wl-watch-btn--star:hover {
+  background: rgba(234, 179, 8, 0.26);
+  color: #a16207;
+}
+
+.yt-wl-watch-btn--star-active {
+  background: rgba(250, 204, 21, 0.24);
+  border-color: rgba(250, 204, 21, 0.85);
+  color: #facc15;
+}
+
+.yt-wl-watch-btn--star-active:hover {
+  background: rgba(250, 204, 21, 0.34);
+}
+
+html:not([dark]) .yt-wl-watch-btn--star-active {
+  background: rgba(234, 179, 8, 0.22);
+  border-color: #ca8a04;
+  color: #a16207;
 }
 
 .yt-wl-watch-btn--watched {
-  border-color: rgba(34, 197, 94, 0.45);
   background: rgba(34, 197, 94, 0.14);
   color: #4ade80;
 }
 
 .yt-wl-watch-btn--watched:hover {
-  background: #16a34a;
-  color: #ffffff;
-  border-color: #16a34a;
+  background: rgba(34, 197, 94, 0.26);
+  color: #86efac;
 }
 
 html:not([dark]) .yt-wl-watch-btn--watched {
-  color: #15803d;
+  background: rgba(22, 163, 74, 0.12);
+  color: #16a34a;
 }
 

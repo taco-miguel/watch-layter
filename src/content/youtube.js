@@ -8,7 +8,7 @@
     safeSendMessage
   } = globalThis.YTWL_UTILS;
 
-  const CARD_SELECTORS = [
+  const OUTER_CARD_SELECTORS = [
     'ytd-rich-item-renderer',
     'ytd-rich-grid-media',
     'ytd-video-renderer',
@@ -21,9 +21,10 @@
     'ytm-shorts-lockup-view-model',
     'ytm-shorts-lockup-view-model-v2',
     'ytm-video-with-context-renderer',
-    'ytd-video-preview',
-    'ytd-thumbnail'
+    'ytd-video-preview'
   ].join(', ');
+
+  const CARD_SELECTORS = `${OUTER_CARD_SELECTORS}, ytd-thumbnail`;
 
   const NON_VIDEO_INTERACTIVE_SELECTORS = [
     'button',
@@ -149,17 +150,23 @@
       '#video-title',
       '#video-title-link',
       'a.yt-lockup-metadata-view-model__title',
+      'a.yt-lockup-metadata-view-model-wiz__title',
       '.yt-lockup-metadata-view-model__heading-reset',
+      '.yt-lockup-metadata-view-model-wiz__heading-reset',
       'h3 a',
       'h3 span',
       '.shortsLockupViewModelHostMetadataTitle span'
     ]);
 
+    if (!title && scope) {
+      const titledEl = scope.querySelector('#video-title[title], #video-title-link[title], h3[title]');
+      title = titledEl?.getAttribute('title')?.trim() || '';
+    }
+
+    // Never fall back to aria-label here because YouTube appends duration/author/views text to it.
+    // Leaving title empty lets background.js fetch the exact clean title via oEmbed.
     if (!title && anchor) {
-      title =
-        anchor.getAttribute('title')?.trim() ||
-        anchor.getAttribute('aria-label')?.trim() ||
-        '';
+      title = anchor.getAttribute('title')?.trim() || '';
     }
 
     const channel = extractTextFromSelectors(scope, [
@@ -168,6 +175,7 @@
       '#channel-name #text',
       '#byline-container #text',
       '.yt-content-metadata-view-model__metadata-row a',
+      '.yt-content-metadata-view-model-wiz__metadata-row a',
       'a[href^="/@"]',
       'a[href^="/channel/"]'
     ]);
@@ -175,8 +183,13 @@
     const durationText = extractTextFromSelectors(scope, [
       'ytd-thumbnail-overlay-time-status-renderer #text',
       'ytd-thumbnail-overlay-time-status-renderer .badge-shape-wiz__text',
+      'yt-thumbnail-badge-view-model .yt-badge-shape__text',
+      'yt-thumbnail-badge-view-model .yt-badge-shape-wiz__text',
       'badge-shape .yt-badge-shape__text',
-      '.badge-shape-wiz__text'
+      '.yt-badge-shape__text',
+      '.yt-badge-shape-wiz__text',
+      '.badge-shape-wiz__text',
+      '.ytBadgeShapeText'
     ]);
 
     return {
@@ -207,7 +220,9 @@
     if (directAnchor) {
       const info = extractVideoInfoFromUrl(directAnchor.href);
       if (info) {
-        const cardRoot = directAnchor.closest(CARD_SELECTORS);
+        const cardRoot =
+          directAnchor.closest(OUTER_CARD_SELECTORS) ||
+          directAnchor.closest(CARD_SELECTORS);
         return {
           ...info,
           ...extractCardMetadata(directAnchor, cardRoot)
@@ -215,7 +230,7 @@
       }
     }
 
-    const cardRoot = el.closest(CARD_SELECTORS);
+    const cardRoot = el.closest(OUTER_CARD_SELECTORS) || el.closest(CARD_SELECTORS);
     if (!cardRoot) return null;
 
     const candidateAnchors = cardRoot.querySelectorAll(VIDEO_LINK_IN_CARD_SELECTORS);
@@ -480,6 +495,50 @@
     document.getElementById('yt-wl-watch-bar')?.remove();
   }
 
+  function createWatchIconSvg(kind) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+
+    if (kind === 'star-filled' || kind === 'star-outline') {
+      const poly = document.createElementNS(ns, 'polygon');
+      poly.setAttribute(
+        'points',
+        '12 2.6 14.9 8.5 21.4 9.4 16.7 14 17.8 20.5 12 17.4 6.2 20.5 7.3 14 2.6 9.4 9.1 8.5'
+      );
+      if (kind === 'star-filled') {
+        poly.setAttribute('fill', 'currentColor');
+        poly.setAttribute('stroke', 'currentColor');
+        poly.setAttribute('stroke-width', '1.4');
+        poly.setAttribute('stroke-linejoin', 'round');
+      } else {
+        poly.setAttribute('fill', 'none');
+        poly.setAttribute('stroke', 'currentColor');
+        poly.setAttribute('stroke-width', '1.9');
+        poly.setAttribute('stroke-linejoin', 'round');
+      }
+      svg.appendChild(poly);
+      return svg;
+    }
+
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', 'currentColor');
+    path.setAttribute('stroke-width', '2.2');
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('stroke-linejoin', 'round');
+
+    if (kind === 'plus') {
+      path.setAttribute('d', 'M12 5v14M5 12h14');
+    } else {
+      path.setAttribute('d', 'M5 13l4 4L19 7');
+    }
+
+    svg.appendChild(path);
+    return svg;
+  }
+
   function renderWatchBarState() {
     const bar = document.getElementById('yt-wl-watch-bar');
     if (!bar) return;
@@ -494,9 +553,10 @@
     if (!isCurrentVideoInList) {
       const priorityBtn = document.createElement('button');
       priorityBtn.type = 'button';
-      priorityBtn.className = 'yt-wl-watch-btn yt-wl-watch-btn--priority';
-      priorityBtn.textContent = t('watchBarAddPriority');
+      priorityBtn.className = 'yt-wl-watch-btn yt-wl-watch-btn--star';
       priorityBtn.title = t('watchBarAddPriorityTitle');
+      priorityBtn.setAttribute('aria-label', t('watchBarAddPriority'));
+      priorityBtn.appendChild(createWatchIconSvg('star-filled'));
       priorityBtn.addEventListener('click', async () => {
         const payload = getCurrentWatchPayload(true);
         if (!payload) return;
@@ -517,8 +577,9 @@
       const normalBtn = document.createElement('button');
       normalBtn.type = 'button';
       normalBtn.className = 'yt-wl-watch-btn';
-      normalBtn.textContent = t('watchBarAddNormal');
       normalBtn.title = t('watchBarAddNormalTitle');
+      normalBtn.setAttribute('aria-label', t('watchBarAddNormal'));
+      normalBtn.appendChild(createWatchIconSvg('plus'));
       normalBtn.addEventListener('click', async () => {
         const payload = getCurrentWatchPayload(false);
         if (!payload) return;
@@ -543,12 +604,16 @@
     const togglePriorityBtn = document.createElement('button');
     togglePriorityBtn.type = 'button';
     togglePriorityBtn.className = isCurrentVideoPriority
-      ? 'yt-wl-watch-btn yt-wl-watch-btn--priority-active'
-      : 'yt-wl-watch-btn yt-wl-watch-btn--priority';
-    togglePriorityBtn.textContent = isCurrentVideoPriority
-      ? t('watchBarPrioActive')
-      : t('watchBarPrioSet');
+      ? 'yt-wl-watch-btn yt-wl-watch-btn--star-active'
+      : 'yt-wl-watch-btn';
     togglePriorityBtn.title = t('watchBarPrioToggleTitle');
+    togglePriorityBtn.setAttribute(
+      'aria-label',
+      isCurrentVideoPriority ? t('watchBarPrioActive') : t('watchBarPrioSet')
+    );
+    togglePriorityBtn.appendChild(
+      createWatchIconSvg(isCurrentVideoPriority ? 'star-filled' : 'star-outline')
+    );
     togglePriorityBtn.addEventListener('click', async () => {
       const nextPriority = !isCurrentVideoPriority;
       const res = await safeSendMessage({
@@ -569,8 +634,9 @@
     const watchedBtn = document.createElement('button');
     watchedBtn.type = 'button';
     watchedBtn.className = 'yt-wl-watch-btn yt-wl-watch-btn--watched';
-    watchedBtn.textContent = t('watchedBtn');
     watchedBtn.title = t('watchedBtnTitle');
+    watchedBtn.setAttribute('aria-label', t('watchedBtn'));
+    watchedBtn.appendChild(createWatchIconSvg('check'));
     watchedBtn.addEventListener('click', async () => {
       const res = await safeSendMessage({
         type: 'REMOVE_VIDEO',
@@ -597,20 +663,28 @@
       return false;
     }
 
-    if (document.getElementById('yt-wl-watch-bar')) {
+    const actionsContainer =
+      document.querySelector('ytd-watch-metadata #above-the-fold #top-row #actions #top-level-buttons-computed') ||
+      document.querySelector('ytd-watch-metadata #actions #top-level-buttons-computed') ||
+      document.querySelector('.slim-video-action-bar-actions');
+
+    if (!actionsContainer) return false;
+
+    const existingBar = document.getElementById('yt-wl-watch-bar');
+    if (existingBar) {
+      if (
+        existingBar.parentElement !== actionsContainer ||
+        actionsContainer.firstElementChild !== existingBar
+      ) {
+        actionsContainer.insertAdjacentElement('afterbegin', existingBar);
+      }
       renderWatchBarState();
       return true;
     }
 
-    const topRow =
-      document.querySelector('ytd-watch-metadata #above-the-fold #top-row') ||
-      document.querySelector('ytd-watch-metadata #top-row');
-
-    if (!topRow || !topRow.parentElement) return false;
-
     const bar = document.createElement('div');
     bar.id = 'yt-wl-watch-bar';
-    topRow.insertAdjacentElement('afterend', bar);
+    actionsContainer.insertAdjacentElement('afterbegin', bar);
     renderWatchBarState();
     return true;
   }
